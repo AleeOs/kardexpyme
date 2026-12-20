@@ -5,15 +5,8 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { CustomersPage } from '@/features/customers/pages/CustomersPage';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { ProductsPage } from '@/features/products/pages/ProductsPage';
+import { QuotesPage } from '@/features/quotes/pages/QuotesPage';
 import { AppLayout } from '@/shared/components/AppLayout';
-
-function ComingSoonQuotes() {
-  return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
-      Modulo <strong>Cotizaciones, PDF, Excel y WhatsApp</strong> listo para la Parte 3.
-    </div>
-  );
-}
 
 export default function App() {
   return (
@@ -27,7 +20,7 @@ export default function App() {
               <Route path="/" element={<DashboardPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/customers" element={<CustomersPage />} />
-              <Route path="/quotes" element={<ComingSoonQuotes />} />
+              <Route path="/quotes" element={<QuotesPage />} />
             </Route>
           </Route>
 
