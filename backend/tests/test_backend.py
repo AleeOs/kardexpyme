@@ -17,6 +17,7 @@ from app.core.exceptions import (
     ExportFormatError,
     ForbiddenActionError,
 )
+from app.core.rate_limit import SlidingWindowRateLimiter
 from app.domain.entities import (
     AuthenticatedUser,
     BusinessInfo,
@@ -247,3 +248,15 @@ def test_sales_excel_checks_role_and_sanitizes_cells() -> None:
     ws = wb["Ventas"]
     assert ws["C6"].value == "'=EVIL()"
     assert ws["H6"].value == "'+malicioso"
+
+
+
+
+def test_rate_limiter_blocks_excess_requests() -> None:
+    limiter = SlidingWindowRateLimiter(max_requests=2, window_seconds=60)
+    assert limiter.is_allowed("10.0.0.1") == (True, 0)
+    assert limiter.is_allowed("10.0.0.1") == (True, 0)
+    allowed, retry_after = limiter.is_allowed("10.0.0.1")
+    assert allowed is False
+    assert retry_after >= 1
+    assert limiter.is_allowed("10.0.0.2") == (True, 0)    

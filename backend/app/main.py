@@ -8,16 +8,19 @@ from fastapi.responses import JSONResponse, Response
 from app.api.routes import router
 from app.core.config import get_settings
 from app.core.exceptions import DomainError
+from app.core.rate_limit import SlidingWindowRateLimiter, extract_client_ip
 
 logger = logging.getLogger("kardexpyme")
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    general_limiter = SlidingWindowRateLimiter(max_requests=120, window_seconds=60)
+    export_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60)
 
     app = FastAPI(
         title="KardexPyme API",
-        version="0.1.0",
+        version="1.0.0",
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None if settings.is_production else "/redoc",
     )
@@ -31,14 +34,27 @@ def create_app() -> FastAPI:
     )
 
     @app.middleware("http")
-    async def add_security_headers(
+    async def security_and_rate_limit(
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
+        if request.method != "OPTIONS" and request.url.path != "/health":
+            client_ip = extract_client_ip(request)
+            is_export = request.url.path.endswith(("/document", "/excel"))
+            limiter = export_limiter if is_export else general_limiter
+            allowed, retry_after = limiter.is_allowed(f"{client_ip}:{'export' if is_export else 'api'}")
+            if not allowed:
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Demasiadas solicitudes. Intenta de nuevo en unos segundos."},
+                    headers={"Retry-After": str(retry_after)},
+                )
+
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         return response
 
     @app.exception_handler(DomainError)
