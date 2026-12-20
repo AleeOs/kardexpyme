@@ -34,7 +34,7 @@ from app.domain.formatting import (
     sanitize_excel_cell,
 )
 from app.infrastructure.exporters import ExporterFactory
-
+from app.core.rate_limit import SlidingWindowRateLimiter
 
 def _sample_business() -> BusinessInfo:
     return BusinessInfo(
@@ -248,7 +248,7 @@ def test_sales_excel_checks_role_and_sanitizes_cells() -> None:
     assert ws["C6"].value == "'=EVIL()"
     assert ws["H6"].value == "'+malicioso"
 
-from app.core.rate_limit import SlidingWindowRateLimiter
+
 
 
 def test_rate_limiter_blocks_excess_requests() -> None:
