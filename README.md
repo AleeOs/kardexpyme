@@ -63,4 +63,10 @@ cp .env.example .env       # Completa VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 
 npm run dev
 ```
 
-*(Nota para demos en plan gratuito de Render: el servicio backend puede tardar ~50 segundos en despertar tras 15 minutos de inactividad).*
+## Demo en Vivo
+
+* **Aplicación web:** https://kardexpyme.pages.dev
+* **Usuario de prueba (rol Vendedor):** `vendedor@ejemplo.com`
+* **Contraseña:** `Vendedor1234*`
+
+> *(El backend en Render puede tardar ~50 segundos en responder la primera petición si estuvo inactivo por más de 15 minutos).*
